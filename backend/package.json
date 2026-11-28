@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
-    "start": "node src/server.js",
-    "db:migrate": "node --env-file=.env scripts/migrate.js",
-    "db:create-admin": "node --env-file=.env scripts/create-admin.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "db:create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
     "db:seed:dev": "node --env-file=.env scripts/seed-dev.js",
     "test:journey": "node --env-file=.env tests/journey.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.9"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

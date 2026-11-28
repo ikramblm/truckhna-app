@@ -9,6 +9,8 @@ frontend/   React 19 + Vite 7 + Tailwind 4 + React Router 7 + Leaflet/OpenStreet
 database/   schema.sql (tables, enums, constraints, indexes) + seed-base.sql (wilayas, starter plans, settings)
 ```
 
+**Hosting:** see [DEPLOY.md](DEPLOY.md) for Railway (one service for API and website, plus PostgreSQL).
+
 ## Run locally
 
 1. **Database.** In development this project uses a private Postgres 18 cluster in `.pgdata` on port **5434**:

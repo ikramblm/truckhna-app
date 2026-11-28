@@ -3,8 +3,13 @@ import bcrypt from 'bcryptjs';
 
 const email = (process.env.SEED_ADMIN_EMAIL || '').toLowerCase().trim();
 const password = process.env.SEED_ADMIN_PASSWORD || '';
+// Runs on every deploy: it is a no-op when the variables are absent or the admin already exists.
+if (!email && !password) {
+  console.log('[create-admin] SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set, skipping');
+  process.exit(0);
+}
 if (!email || password.length < 10) {
-  console.error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (min 10 chars) in .env');
+  console.error('[create-admin] SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (min 10 chars) are both required');
   process.exit(1);
 }
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL });

@@ -1,0 +1,13 @@
+{
+  "name": "truckhna",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TRUCKhna — Algerian transport & delivery marketplace (API + website as one service)",
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend",
+    "start": "npm run db:migrate --prefix backend && npm run db:create-admin --prefix backend && npm start --prefix backend"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}

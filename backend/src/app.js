@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import path from 'node:path';
+import fs from 'node:fs';
 import { config } from './config.js';
 import { HttpError } from './lib/errors.js';
 import { loadUser, csrfGuard } from './middleware/auth.js';
@@ -20,7 +21,24 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(helmet({
     crossOriginResourcePolicy: { policy: 'same-site' },
-    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], imgSrc: ["'self'"], frameAncestors: ["'none'"] } },
+    // Covers both the API and the built website served below (single origin in production).
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        // Leaflet markers use inline style attributes; Google Fonts stylesheet
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        // Uploaded images, truck photography (Unsplash) and map tiles (configurable provider)
+        imgSrc: ["'self'", 'data:', 'https://images.unsplash.com', 'https://*.tile.openstreetmap.org', ...config.extraImgSrc],
+        connectSrc: ["'self'"],
+        // Chargily hosted checkout is reached by a full-page redirect, not a form post
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+      },
+    },
   }));
 
   // Public images under unguessable names. Receipts are never served here (see /api/payments/:id/receipt).
@@ -31,6 +49,19 @@ export function createApp() {
     dotfiles: 'deny', index: false, maxAge: '7d',
     setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
   }));
+
+  // Built website (frontend/dist), served by the same process in production.
+  const webDist = config.webDist;
+  const hasWeb = fs.existsSync(path.join(webDist, 'index.html'));
+  if (hasWeb) {
+    app.use(express.static(webDist, {
+      index: false,
+      setHeaders: (res, file) => {
+        // Hashed assets can be cached forever; index.html must always be fresh
+        res.set('Cache-Control', file.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    }));
+  }
 
   app.use(rateLimit({
     windowMs: 60 * 1000, limit: config.isProd ? 300 : 3000, standardHeaders: 'draft-7', legacyHeaders: false,
@@ -62,6 +93,13 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
 
   app.use('/api', (_req, res) => res.status(404).json({ error: { code: 'NOT_FOUND' } }));
+
+  // Single-page app: any other GET returns index.html so client-side routes survive a refresh
+  if (hasWeb) {
+    app.get(/^(?!\/api\/|\/uploads\/).*/, (_req, res) => {
+      res.set('Cache-Control', 'no-cache').sendFile(path.join(webDist, 'index.html'));
+    });
+  }
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, _next) => {

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 function required(name) {
   const v = process.env[name];
   if (!v) throw new Error(`Missing required environment variable ${name}`);
@@ -17,6 +19,10 @@ export const config = {
   appUrl: process.env.APP_URL || 'http://localhost:5180',
   apiPublicUrl: process.env.API_PUBLIC_URL || 'http://localhost:4100',
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
+  // Built frontend served by this process (production); override with WEB_DIST
+  webDist: process.env.WEB_DIST || fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
+  // Extra image hosts allowed by the CSP, e.g. a custom map tile provider (comma separated)
+  extraImgSrc: (process.env.CSP_EXTRA_IMG_SRC || '').split(',').map((s) => s.trim()).filter(Boolean),
   chargily: {
     mode: process.env.CHARGILY_MODE === 'live' ? 'live' : 'test',
     secretKey: process.env.CHARGILY_SECRET_KEY || '',
