@@ -8,6 +8,29 @@ const TILE_ATTR = import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; <a href="https
 
 export const ALGERIA_CENTER: [number, number] = [33.5, 3.0];
 
+/*
+ * Browsers (Edge/Chrome on slow connections or data saver) may lazy-load images and defer their load
+ * events. Leaflet keeps a tile invisible until its load event fires, so deferred events leave the map
+ * blank. Same as Leaflet's own createTile, but marks tiles loading="eager" before setting src.
+ */
+(L.TileLayer as any).include({
+  createTile(this: any, coords: L.Coords, done: L.DoneCallback) {
+    const tile = document.createElement('img');
+    L.DomEvent.on(tile, 'load', L.Util.bind(this._tileOnLoad, this, done, tile));
+    L.DomEvent.on(tile, 'error', L.Util.bind(this._tileOnError, this, done, tile));
+    if (this.options.crossOrigin || this.options.crossOrigin === '') {
+      tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
+    }
+    if (typeof this.options.referrerPolicy === 'string') tile.referrerPolicy = this.options.referrerPolicy;
+    tile.alt = '';
+    tile.setAttribute('role', 'presentation');
+    tile.loading = 'eager';
+    tile.decoding = 'async';
+    tile.src = this.getTileUrl(coords);
+    return tile;
+  },
+});
+
 const pinIcon = (color: string, glyph: string) => L.divIcon({
   className: '',
   html: `<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff">

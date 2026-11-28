@@ -21,6 +21,8 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(helmet({
     crossOriginResourcePolicy: { policy: 'same-site' },
+    // OpenStreetMap's tile policy requires a Referer: send only the origin, never full URLs
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     // Covers both the API and the built website served below (single origin in production).
     contentSecurityPolicy: {
       directives: {
