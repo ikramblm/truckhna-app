@@ -1,0 +1,9 @@
+node_modules/
+.pgdata/
+*.log
+backend/.env
+backend/.dev-accounts.txt
+backend/uploads/
+frontend/dist/
+frontend/.env.local
+*.tsbuildinfo

@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --font-sans: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fae1;
+  --color-brand-200: #a7f0c6;
+  --color-brand-300: #6ee0a4;
+  --color-brand-400: #34c77c;
+  --color-brand-500: #16a35f;
+  --color-brand-600: #0d844c;
+  --color-brand-700: #0c6a3f;
+  --color-brand-800: #0d5435;
+  --color-brand-900: #0b3d2e;
+  --color-brand-950: #05231a;
+  --color-ink: #0b0f0d;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 24px -8px rgb(11 61 46 / 0.12);
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-neutral-50 text-neutral-900 antialiased; font-family: var(--font-sans); }
+
+@utility container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+@utility card { @apply rounded-2xl bg-white shadow-[var(--shadow-card)] ring-1 ring-black/5; }
+@utility btn { @apply whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+@utility btn-dark { @apply btn bg-ink text-white hover:bg-neutral-800; }
+@utility btn-light { @apply btn bg-white text-brand-900 ring-1 ring-black/10 hover:bg-neutral-50; }
+@utility btn-ghost { @apply btn text-neutral-700 hover:bg-neutral-100; }
+@utility btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+@utility input { @apply w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none disabled:bg-neutral-100; }
+@utility label { @apply mb-1 block text-xs font-bold text-neutral-600; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
+@utility table-x {
+  @apply w-full text-sm;
+  & th { @apply bg-neutral-50 px-3 py-2.5 text-start text-xs font-bold text-neutral-500; }
+  & td { @apply border-t border-neutral-100 px-3 py-2.5 align-middle; }
+}
+
+.leaflet-container { font-family: var(--font-sans); z-index: 0; }
+.leaflet-popup-content { direction: rtl; }
+[dir='ltr'] .leaflet-popup-content { direction: ltr; }
